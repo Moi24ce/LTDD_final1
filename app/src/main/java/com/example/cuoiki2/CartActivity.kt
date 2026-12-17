@@ -4,15 +4,18 @@ import com.example.cuoiki2.model.*
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import coil.load
 import com.example.cuoiki2.databinding.ActivityCartBinding
 import com.example.cuoiki2.databinding.ItemCartBinding
+import com.example.cuoiki2.util.applySystemBarInsets
 import com.example.cuoiki2.util.formatPrice
+import com.example.cuoiki2.util.loadProductImage
 import com.example.cuoiki2.util.parsePrice
+import com.example.cuoiki2.util.setupEdgeToEdge
 
 class CartActivity : AppCompatActivity() {
 
@@ -20,9 +23,13 @@ class CartActivity : AppCompatActivity() {
     private lateinit var adapter: CartAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityCartBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = false)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
+        binding.bottomBar.applySystemBarInsets(applyLeft = false, applyTop = false, applyRight = false, applyBottom = true)
 
         val app = application as ShopApplication
         val appCartVm = app.cartViewModel
@@ -30,7 +37,15 @@ class CartActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         adapter = CartAdapter(
-            onIncrease  = { appCartVm.increaseQty(it) },
+            onIncrease  = { item ->
+                if (!appCartVm.increaseQty(item)) {
+                    Toast.makeText(
+                        this,
+                        "Đã đạt số lượng tồn kho tối đa (${item.product.stock})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            },
             onDecrease  = { appCartVm.decreaseQty(it) },
             onSizeClick = { item ->
                 val sizes = arrayOf("M", "L")
@@ -109,9 +124,7 @@ class CartAdapter(
             tvSize.setOnClickListener { onSizeClick(item) }
             tvQty.text   = item.quantity.toString()
             tvPrice.text = formatPrice(parsePrice(item.selectedPrice) * item.quantity)
-            if (item.product.imageUrl.isNotBlank()) ivProduct.load(item.product.imageUrl) { crossfade(true) }
-            else try { ivProduct.setBackgroundColor(android.graphics.Color.parseColor(item.product.colorHex)) }
-                 catch (e: Exception) { ivProduct.setBackgroundColor(android.graphics.Color.LTGRAY) }
+            ivProduct.loadProductImage(item.product.imageUrl, item.product.colorHex, cornerRadiusDp = 12f)
             btnIncrease.setOnClickListener { onIncrease(item) }
             btnDecrease.setOnClickListener { onDecrease(item) }
         }

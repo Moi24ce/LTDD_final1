@@ -7,15 +7,25 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.cuoiki2.databinding.ActivityMainBinding
 import com.example.cuoiki2.firebase.FirebaseManager
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.setupEdgeToEdge
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Only pad top/horizontal for fragments; BottomNavigationView handles bottom insets itself.
+        binding.fragmentContainer.applySystemBarInsets(
+            applyLeft = true,
+            applyTop = true,
+            applyRight = true,
+            applyBottom = false
+        )
 
         try { FirebaseManager.init() }
         catch (e: Exception) { android.util.Log.e("MainActivity", "Firebase init: ${e.message}") }
@@ -41,6 +51,10 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
+    }
+
+    fun navigateToHome() {
+        binding.bottomNav.selectedItemId = R.id.nav_home
     }
 
     fun openProductDetail(product: Product) {

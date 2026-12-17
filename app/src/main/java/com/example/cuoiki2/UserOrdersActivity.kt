@@ -19,7 +19,9 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cuoiki2.databinding.ActivityUserOrdersBinding
 import com.example.cuoiki2.databinding.ItemOrderBinding
+import com.example.cuoiki2.util.applySystemBarInsets
 import com.example.cuoiki2.util.orderStatusColors
+import com.example.cuoiki2.util.setupEdgeToEdge
 import kotlinx.coroutines.launch
 
 class UserOrdersActivity : AppCompatActivity() {
@@ -32,9 +34,12 @@ class UserOrdersActivity : AppCompatActivity() {
     private var selectedTab = "Tất cả"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityUserOrdersBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = true)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
 
         val username = intent.getStringExtra("username") ?: ""
         if (username.isBlank()) { finish(); return }

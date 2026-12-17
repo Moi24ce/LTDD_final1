@@ -18,16 +18,27 @@ class CartViewModel(private val orderRepo: OrderRepository) : ViewModel() {
     val total get() = cartItems.value?.sumOf { parsePrice(it.selectedPrice) * it.quantity } ?: 0L
     val itemCount get() = cartItems.value?.sumOf { it.quantity } ?: 0
 
-    fun addToCart(product: Product, size: String) {
+    fun totalQtyForProduct(productId: Int): Int =
+        cartItems.value?.filter { it.product.id == productId }?.sumOf { it.quantity } ?: 0
+
+    fun addToCart(product: Product, size: String): Boolean {
+        if (product.stock <= 0) return false
         val list = cartItems.value ?: mutableListOf()
+        val currentTotal = list.filter { it.product.id == product.id }.sumOf { it.quantity }
+        if (currentTotal >= product.stock) return false
         val existing = list.find { it.product.id == product.id && it.size == size }
         if (existing != null) existing.quantity++ else list.add(CartItem(product, size, 1))
         cartItems.value = list
+        return true
     }
 
-    fun increaseQty(item: CartItem) {
+    fun increaseQty(item: CartItem): Boolean {
+        val list = cartItems.value ?: return false
+        val currentTotal = list.filter { it.product.id == item.product.id }.sumOf { it.quantity }
+        if (item.product.stock > 0 && currentTotal >= item.product.stock) return false
         item.quantity++
-        cartItems.value = cartItems.value
+        cartItems.value = list
+        return true
     }
 
     fun decreaseQty(item: CartItem) {

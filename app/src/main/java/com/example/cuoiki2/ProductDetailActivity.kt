@@ -9,8 +9,10 @@ import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import coil.load
 import com.example.cuoiki2.databinding.ActivityProductDetailBinding
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.loadProductImage
+import com.example.cuoiki2.util.setupEdgeToEdge
 import kotlinx.coroutines.launch
 
 class ProductDetailActivity : AppCompatActivity() {
@@ -24,9 +26,13 @@ class ProductDetailActivity : AppCompatActivity() {
     private lateinit var product: Product
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityProductDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = false)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
+        binding.bottomBar.applySystemBarInsets(applyLeft = false, applyTop = false, applyRight = false, applyBottom = true)
 
         product = Product(
             id          = intent.getIntExtra("product_id", 0),
@@ -42,13 +48,8 @@ class ProductDetailActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
 
-        // Image
-        if (product.imageUrl.isNotBlank()) {
-            binding.ivProduct.load(product.imageUrl) { crossfade(true) }
-        } else {
-            try { binding.ivProduct.setBackgroundColor(Color.parseColor(product.colorHex)) }
-            catch (e: Exception) { binding.ivProduct.setBackgroundColor(Color.LTGRAY) }
-        }
+        // Image with Coil + fallback
+        binding.ivProduct.loadProductImage(product.imageUrl, product.colorHex, cornerRadiusDp = 24f)
 
         binding.tvName.text = product.name
 
@@ -83,7 +84,14 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.btnAddToCart.text = "Hết hàng"
         }
         binding.btnAddToCart.setOnClickListener {
-            cartVm.addToCart(product, selectedSize)
+            if (!cartVm.addToCart(product, selectedSize)) {
+                Toast.makeText(
+                    this,
+                    "Đã đạt số lượng tồn kho tối đa (${product.stock})",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
             binding.btnAddToCart.text = "Đã thêm ✓"
             binding.btnAddToCart.isEnabled = false
             binding.btnAddToCart.postDelayed({
@@ -256,6 +264,8 @@ class ProductDetailActivity : AppCompatActivity() {
     }
 
     private fun loadReviews(reviews: List<Review>) {
+        val currentUsername = (application as ShopApplication).authViewModel.currentUser.value?.username
+
         binding.reviewsContainer.removeAllViews()
         if (reviews.isEmpty()) {
             val tv = TextView(this).apply {
@@ -268,6 +278,15 @@ class ProductDetailActivity : AppCompatActivity() {
             return
         }
         reviews.sortedByDescending { it.createdAt }.take(10).forEach { review ->
+            // Row chứa nội dung + nút xóa
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+
             val tv = TextView(this).apply {
                 val stars = "★".repeat(review.stars) + "☆".repeat(5 - review.stars)
                 text = "${review.username}  $stars\n${review.comment}"
@@ -275,8 +294,37 @@ class ProductDetailActivity : AppCompatActivity() {
                 setTextColor(Color.parseColor("#444444"))
                 setPadding(0, dpToPx(8), 0, dpToPx(8))
                 setLineSpacing(dpToPx(4).toFloat(), 1f)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+                )
             }
-            binding.reviewsContainer.addView(tv)
+            row.addView(tv)
+
+            // Chỉ hiện nút xóa nếu là review của mình
+            if (review.username == currentUsername) {
+                val btnDelete = TextView(this).apply {
+                    text = "🗑"
+                    textSize = 16f
+                    setPadding(dpToPx(8), dpToPx(8), 0, dpToPx(8))
+                    setOnClickListener {
+                        android.app.AlertDialog.Builder(this@ProductDetailActivity)
+                            .setTitle("Xóa đánh giá")
+                            .setMessage("Bạn có chắc muốn xóa đánh giá này?")
+                            .setPositiveButton("Xóa") { _, _ ->
+                                lifecycleScope.launch {
+                                    reviewRepo.deleteReview(review.firestoreId)
+                                    Toast.makeText(this@ProductDetailActivity, "Đã xóa đánh giá", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                            .setNegativeButton("Hủy", null)
+                            .show()
+                    }
+                }
+                row.addView(btnDelete)
+            }
+
+            binding.reviewsContainer.addView(row)
+
             val divider = View(this).apply {
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 1)

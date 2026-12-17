@@ -2,13 +2,12 @@ package com.example.cuoiki2.repository
 
 import androidx.lifecycle.MutableLiveData
 import com.example.cuoiki2.model.Review
-import com.google.firebase.firestore.firestore
-import com.google.firebase.Firebase
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
 class ReviewRepository {
 
-    private val db = Firebase.firestore
+    private val db = FirebaseFirestore.getInstance()
     val reviews = MutableLiveData<List<Review>>(emptyList())
 
     init { listenReviews() }
@@ -24,7 +23,8 @@ class ReviewRepository {
                         username           = doc.getString("username") ?: "",
                         stars              = (doc.getLong("stars") ?: 5L).toInt(),
                         comment            = doc.getString("comment") ?: "",
-                        createdAt          = (doc.getDouble("createdAt") ?: 0.0).toLong()
+                        createdAt          = (doc.getDouble("createdAt") ?: 0.0).toLong(),
+                        firestoreId        = doc.id
                     )
                 } catch (e: Exception) { null }
             }
@@ -42,5 +42,10 @@ class ReviewRepository {
         )
         val ref = db.collection("reviews").add(model).await()
         db.collection("reviews").document(ref.id).update("id", ref.id).await()
+    }
+
+    suspend fun deleteReview(firestoreId: String) {
+        if (firestoreId.isBlank()) return
+        db.collection("reviews").document(firestoreId).delete().await()
     }
 }

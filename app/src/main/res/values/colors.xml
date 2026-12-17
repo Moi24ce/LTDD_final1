@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand & primary coffee palette -->
     <color name="colorPrimary">#4E2C0E</color>
     <color name="colorPrimaryDark">#2C1A08</color>
     <color name="colorAccent">#D4A017</color>
     <color name="colorSurface">#FDF6EC</color>
     <color name="colorWhite">#FFFFFF</color>
-    <color name="tint_gray">#9E9E9E</color>
-    <color name="tint_light_gray">#BBBBBB</color>
-    <color name="tint_medium_gray">#888888</color>
-    <color name="tint_chevron">#BDBDBD</color>
+    <color name="bg_primary">#FFFFFF</color>
+    <color name="bg_secondary">#FDF6EC</color>
+    <color name="brand_logo_bg">#F2E4D4</color>
+    <color name="brand_logo_inner">#5A3618</color>
+    <color name="brand_logo_stroke">#DFCBB4</color>
+
+    <!-- High-contrast text & input tokens -->
+    <color name="text_primary">#24180F</color>
+    <color name="text_secondary">#6F6258</color>
+    <color name="text_hint">#77706A</color>
+    <color name="text_on_primary">#FFFFFF</color>
+    <color name="input_stroke">#C7BEB5</color>
+    <color name="input_icon_tint">#766B60</color>
+    <color name="error_red">#D32F2F</color>
+
+    <!-- Existing neutral & semantic tints -->
+    <color name="tint_gray">#766B60</color>
+    <color name="tint_light_gray">#9A8F85</color>
+    <color name="tint_medium_gray">#6F6258</color>
+    <color name="tint_chevron">#9E958D</color>
     <color name="tint_red">#E53935</color>
     <color name="darkBrown">#201b18</color>
 </resources>

@@ -8,6 +8,7 @@
 
     <!-- Header -->
     <LinearLayout
+        android:id="@+id/admin_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#FF4E2C0E"
@@ -18,14 +19,14 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="HỆ THỐNG ADMIN"
+            android:text="HỆ THỐNG ADMIN"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@android:color/white" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Quản lý toàn bộ cửa hàng"
+            android:text="Quản lý toàn bộ cửa hàng"
             android:textSize="13sp"
             android:textColor="#CCFFFFFF" />
     </LinearLayout>
@@ -61,7 +62,7 @@
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="#4E2C0E" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Đồ uống" android:textSize="11sp" android:textColor="#9E9E9E" />
+                            android:text="Đồ uống" android:textSize="11sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -78,7 +79,7 @@
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="#1565C0" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Đơn hàng" android:textSize="11sp" android:textColor="#9E9E9E" />
+                            android:text="Đơn hàng" android:textSize="11sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -94,10 +95,56 @@
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="0" android:textSize="24sp" android:textStyle="bold" android:textColor="#2E7D32" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Người dùng" android:textSize="11sp" android:textColor="#9E9E9E" />
+                            android:text="Người dùng" android:textSize="11sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+
+            <!-- Revenue card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#FF4E2C0E">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="16dp"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Tổng doanh thu"
+                            android:textSize="12sp"
+                            android:textColor="#CCFFFFFF" />
+                        <TextView
+                            android:id="@+id/tv_stat_revenue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="0đ"
+                            android:textSize="22sp"
+                            android:textStyle="bold"
+                            android:textColor="@android:color/white" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_stat_delivered_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Từ 0 đơn đã giao"
+                        android:textSize="12sp"
+                        android:textColor="#FFD4A017"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Menu cards -->
             <com.google.android.material.card.MaterialCardView
@@ -118,9 +165,9 @@
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Quản lý đồ uống" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
+                            android:text="Quản lý đồ uống" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Thêm, sửa, xóa món" android:textSize="12sp" android:textColor="#9E9E9E" />
+                            android:text="Thêm, sửa, xóa món và nạp mẫu" android:textSize="12sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_right" app:tint="@color/tint_chevron" android:contentDescription="Mo" />
@@ -145,9 +192,9 @@
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Quản lý đơn hàng" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
+                            android:text="Quản lý đơn hàng" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Xem và cập nhật trạng thái" android:textSize="12sp" android:textColor="#9E9E9E" />
+                            android:text="Xem và cập nhật trạng thái" android:textSize="12sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_right" app:tint="@color/tint_chevron" android:contentDescription="Mo" />
@@ -172,9 +219,9 @@
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Quản lý tồn kho" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
+                            android:text="Quản lý tồn kho" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Cập nhật số lượng nguyên liệu" android:textSize="12sp" android:textColor="#9E9E9E" />
+                            android:text="Cập nhật số lượng đồ uống" android:textSize="12sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_right" app:tint="@color/tint_chevron" android:contentDescription="Mo" />
@@ -199,9 +246,9 @@
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Quản lý người dùng" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
+                            android:text="Quản lý người dùng" android:textSize="15sp" android:textStyle="bold" android:textColor="#1A1A1A" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Xem và chỉnh sửa tài khoản" android:textSize="12sp" android:textColor="#9E9E9E" />
+                            android:text="Xem và quản lý tài khoản" android:textSize="12sp" android:textColor="#9E9E9E" />
                     </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron_right" app:tint="@color/tint_chevron" android:contentDescription="Mo" />
@@ -226,7 +273,7 @@
         <ImageView android:layout_width="22dp" android:layout_height="22dp"
             android:src="@drawable/ic_logout" app:tint="@color/tint_red" android:contentDescription="Dang xuat" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="12dp" android:text="Đăng xuất"
+            android:layout_marginStart="12dp" android:text="Đăng xuất"
             android:textSize="15sp" android:textColor="#E53935" android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

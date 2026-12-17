@@ -7,8 +7,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import coil.load
 import com.example.cuoiki2.databinding.ItemProductBinding
+import com.example.cuoiki2.util.loadProductImage
 
 class ProductAdapter(
     private val onProductClick: (Product) -> Unit,
@@ -36,14 +36,8 @@ class ProductAdapter(
             tvPrice.text = product.price
             tvCategory.text = product.category
 
-            // Image
-            if (product.imageUrl.isNotBlank()) {
-                ivProduct.load(product.imageUrl) { crossfade(true) }
-            } else {
-                try { ivProduct.setBackgroundColor(Color.parseColor(product.colorHex)) }
-                catch (e: Exception) { ivProduct.setBackgroundColor(Color.parseColor("#FFF0E8DC")) }
-                ivProduct.setImageDrawable(null)
-            }
+            // Image with Coil + fallback
+            ivProduct.loadProductImage(product.imageUrl, product.colorHex, cornerRadiusDp = 12f)
 
             // Out of stock overlay
             tvOutOfStock.visibility = if (product.stock == 0) android.view.View.VISIBLE

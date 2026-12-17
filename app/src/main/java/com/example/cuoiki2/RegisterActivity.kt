@@ -7,6 +7,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.example.cuoiki2.databinding.ActivityRegisterBinding
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.setupEdgeToEdge
 import com.example.cuoiki2.viewmodel.AuthViewModelFactory
 import com.example.cuoiki2.viewmodel.RegisterState
 
@@ -15,9 +17,11 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var binding: ActivityRegisterBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(includeIme = true)
 
         val app = application as ShopApplication
         val viewModel = app.authViewModel

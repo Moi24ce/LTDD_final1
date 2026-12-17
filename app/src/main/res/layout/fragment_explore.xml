@@ -36,6 +36,7 @@
                 android:gravity="center"
                 android:lineSpacingExtra="6dp" />
             <TextView
+                android:id="@+id/btn_explore_menu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -57,7 +58,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="VỀ SHOP CHÚNG TÔI"
+                android:text="VỀ SHOP CHÚNG TÔI"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="#4E2C0E"
@@ -79,31 +80,33 @@
                 android:orientation="horizontal">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+                    <TextView
+                        android:id="@+id/tv_explore_product_count"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="32+" android:textSize="18sp" android:textStyle="bold" android:textColor="#4E2C0E" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="50+" android:textSize="18sp" android:textStyle="bold" android:textColor="#4E2C0E" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Món nước" android:textSize="11sp" android:textColor="#9E9E9E" />
+                        android:text="Món nước" android:textSize="11sp" android:textColor="#9E9E9E" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="1K+" android:textSize="18sp" android:textStyle="bold" android:textColor="#4E2C0E" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Khách hàng" android:textSize="11sp" android:textColor="#9E9E9E" />
+                        android:text="Khách hàng" android:textSize="11sp" android:textColor="#9E9E9E" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/emoji_star" android:textSize="18sp" android:textStyle="bold" android:textColor="#4E2C0E" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Đánh giá" android:textSize="11sp" android:textColor="#9E9E9E" />
+                        android:text="Đánh giá" android:textSize="11sp" android:textColor="#9E9E9E" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="5 năm" android:textSize="18sp" android:textStyle="bold" android:textColor="#4E2C0E" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="Kinh nghiệm" android:textSize="11sp" android:textColor="#9E9E9E" />
+                        android:text="Kinh nghiệm" android:textSize="11sp" android:textColor="#9E9E9E" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -148,7 +151,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="MENU NỔI BẬT"
+                android:text="MENU NỔI BẬT"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="#4E2C0E" />
@@ -160,38 +163,42 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_highlight_coffee"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardBackgroundColor="#FFF3E0">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:orientation="vertical" android:padding="14dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Cà phê sữa đá" android:textStyle="bold"
+                            android:text="Cà phê sữa đá" android:textStyle="bold"
                             android:textSize="13sp" android:textColor="#4E2C0E" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Đậm đà, béo ngây, giải khát hiệu quả"
+                            android:text="Đậm đà, béo ngậy, giải khát hiệu quả"
                             android:textSize="11sp" android:textColor="#666666" android:lineSpacingExtra="4dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_highlight_matcha"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardCornerRadius="14dp"
                     app:cardBackgroundColor="#E8F5E9">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:orientation="vertical" android:padding="14dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Matcha Latte" android:textStyle="bold"
+                            android:text="Trà sữa Matcha" android:textStyle="bold"
                             android:textSize="13sp" android:textColor="#2E7D32" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Trà xanh Nhật Bản, sữa tươi, thơm mát"
+                            android:text="Trà xanh Nhật Bản, sữa tươi, thơm mát"
                             android:textSize="11sp" android:textColor="#666666" android:lineSpacingExtra="4dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

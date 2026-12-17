@@ -8,6 +8,7 @@
 
     <!-- Search bar -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -46,6 +47,8 @@
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
                 android:hint="Tìm kiếm sản phẩm..."
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_hint"
                 android:textSize="14sp"
                 android:background="@null"
                 android:singleLine="true"

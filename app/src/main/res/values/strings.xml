@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name">CuoiKi2</string>
+    <string name="app_name">COFFEE WORLD</string>
+    <string name="brand_name">COFFEE WORLD</string>
     <string name="emoji_cart">&#x2615;</string>
     <string name="emoji_box">&#x1F4E6;</string>
     <string name="emoji_heart">&#x2661;</string>

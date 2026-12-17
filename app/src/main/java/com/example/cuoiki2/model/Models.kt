@@ -1,3 +1,4 @@
+
 package com.example.cuoiki2.model
 
 
@@ -54,5 +55,6 @@ data class Review(
     val username: String = "",
     val stars: Int = 5,
     val comment: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val firestoreId: String = ""
 )

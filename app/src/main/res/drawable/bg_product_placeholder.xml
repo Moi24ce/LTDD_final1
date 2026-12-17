@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Warm cream background matching COFFEE WORLD -->
+    <path
+        android:fillColor="#FFF0E8DC"
+        android:pathData="M0,0h200v200h-200z" />
+    <!-- Subtle inner circle -->
+    <path
+        android:fillColor="#FFE6D6C2"
+        android:pathData="M100,48 A52,52 0 1,0 100,152 A52,52 0 1,0 100,48 Z" />
+    <!-- Centered coffee cup -->
+    <path
+        android:fillColor="#FF4E2C0E"
+        android:pathData="M72,82 L77,124 Q77,130 83,130 L115,130 Q121,130 121,124 L126,82 Z" />
+    <!-- Cup rim -->
+    <path
+        android:fillColor="#FFD4A017"
+        android:pathData="M69,78 Q69,83 99,83 Q129,83 129,78 Q129,73 99,73 Q69,73 69,78 Z" />
+    <!-- Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF4E2C0E"
+        android:strokeWidth="5"
+        android:pathData="M122,92 Q138,92 138,104 Q138,116 122,116" />
+    <!-- Steam -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF8D6E63"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M88,66 Q91,60 88,54" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF8D6E63"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M99,64 Q102,58 99,52" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF8D6E63"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M110,66 Q113,60 110,54" />
+</vector>

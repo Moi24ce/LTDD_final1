@@ -8,6 +8,7 @@
 
     <!-- Top bar -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -77,13 +78,15 @@
                         android:layout_height="wrap_content"
                         android:text="Họ tên người nhận"
                         android:textSize="13sp"
-                        android:textColor="#9E9E9E"
+                        android:textColor="@color/text_secondary"
                         android:layout_marginBottom="4dp" />
                     <EditText
                         android:id="@+id/et_name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Nhập họ tên..."
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_hint"
                         android:textSize="14sp"
                         android:background="@drawable/bg_address_field"
                         android:paddingHorizontal="12dp"
@@ -97,13 +100,15 @@
                         android:layout_height="wrap_content"
                         android:text="Số điện thoại"
                         android:textSize="13sp"
-                        android:textColor="#9E9E9E"
+                        android:textColor="@color/text_secondary"
                         android:layout_marginBottom="4dp" />
                     <EditText
                         android:id="@+id/et_phone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Nhập số điện thoại..."
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_hint"
                         android:textSize="14sp"
                         android:background="@drawable/bg_address_field"
                         android:paddingHorizontal="12dp"
@@ -117,13 +122,15 @@
                         android:layout_height="wrap_content"
                         android:text="Địa chỉ nhận hàng"
                         android:textSize="13sp"
-                        android:textColor="#9E9E9E"
+                        android:textColor="@color/text_secondary"
                         android:layout_marginBottom="4dp" />
                     <EditText
                         android:id="@+id/et_address"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Nhập địa chỉ nhận hàng..."
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_hint"
                         android:textSize="14sp"
                         android:background="@drawable/bg_address_field"
                         android:paddingHorizontal="12dp"
@@ -198,6 +205,7 @@
 
     <!-- Nút đặt hàng -->
     <LinearLayout
+        android:id="@+id/bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -209,10 +217,11 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:text="Đặt hàng"
+            android:textColor="@color/text_on_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:cornerRadius="14dp"
-            app:backgroundTint="#4E2C0E" />
+            app:backgroundTint="@color/colorPrimary" />
     </LinearLayout>
 
 </LinearLayout>

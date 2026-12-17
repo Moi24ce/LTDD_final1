@@ -7,8 +7,11 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.cuoiki2.databinding.ActivityCheckoutBinding
+import com.example.cuoiki2.repository.AppRepository
+import com.example.cuoiki2.util.applySystemBarInsets
 import com.example.cuoiki2.util.formatPrice
 import com.example.cuoiki2.util.parsePrice
+import com.example.cuoiki2.util.setupEdgeToEdge
 import com.example.cuoiki2.viewmodel.OrderState
 
 class CheckoutActivity : AppCompatActivity() {
@@ -16,9 +19,13 @@ class CheckoutActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCheckoutBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityCheckoutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = false)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
+        binding.bottomBar.applySystemBarInsets(applyLeft = false, applyTop = false, applyRight = false, applyBottom = true, includeIme = true)
 
         val app = application as ShopApplication
         val cartVm = app.cartViewModel
@@ -94,6 +101,21 @@ class CheckoutActivity : AppCompatActivity() {
             if (address.isEmpty()) {
                 binding.etAddress.error = "Vui lòng nhập địa chỉ nhận hàng"
                 binding.etAddress.requestFocus(); return@setOnClickListener
+            }
+
+            // Kiểm tra tồn kho thực tế trước khi đặt hàng
+            val liveProducts = AppRepository.getProducts().associateBy { it.firestoreId }
+            val qtyByProduct = items.groupBy { it.product.firestoreId }
+            for ((firestoreId, group) in qtyByProduct) {
+                val live = liveProducts[firestoreId] ?: continue
+                val requested = group.sumOf { it.quantity }
+                if (requested > live.stock) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Không đủ tồn kho")
+                        .setMessage("Sản phẩm \"${live.name}\" chỉ còn ${live.stock} ly trong kho (bạn đang chọn $requested). Vui lòng điều chỉnh giỏ hàng.")
+                        .setPositiveButton("OK", null).show()
+                    return@setOnClickListener
+                }
             }
 
             cartVm.placeOrder(user.username, name, phone, address)

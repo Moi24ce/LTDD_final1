@@ -13,9 +13,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cuoiki2.databinding.ActivityAdminBinding
+import com.example.cuoiki2.util.applyBottomSystemBarMargin
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.loadProductImage
+import com.example.cuoiki2.util.orderStatusColors
+import com.example.cuoiki2.util.setupEdgeToEdge
 import com.example.cuoiki2.viewmodel.AdminViewModel
 import com.example.cuoiki2.viewmodel.AdminViewModelFactory
-import coil.load
+import com.example.cuoiki2.viewmodel.SeedProductsState
+import com.google.android.material.button.MaterialButton
 
 // ── Main Activity ─────────────────────────────────────────────────────────────
 class AdminActivity : AppCompatActivity() {
@@ -24,6 +30,7 @@ class AdminActivity : AppCompatActivity() {
     lateinit var adminVm: AdminViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = false, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityAdminBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -50,6 +57,23 @@ class AdminActivity : AppCompatActivity() {
     fun logout() { sharedVm.logout(); finish() }
 }
 
+private fun applyAdminListInsets(view: View) {
+    view.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = false)
+    view.findViewById<View>(R.id.admin_top_bar).applySystemBarInsets(
+        applyLeft = false,
+        applyTop = true,
+        applyRight = false,
+        applyBottom = false
+    )
+    view.findViewById<View>(R.id.rv_admin).applySystemBarInsets(
+        applyLeft = false,
+        applyTop = false,
+        applyRight = false,
+        applyBottom = true
+    )
+    view.findViewById<View>(R.id.fab_add).applyBottomSystemBarMargin()
+}
+
 // ── Home ──────────────────────────────────────────────────────────────────────
 class AdminHomeFragment : Fragment() {
 
@@ -57,6 +81,10 @@ class AdminHomeFragment : Fragment() {
         inflater.inflate(R.layout.fragment_admin_home, container, false)!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        view.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = false)
+        view.findViewById<View>(R.id.admin_header).applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
+        view.findViewById<View>(R.id.btn_logout).applySystemBarInsets(applyLeft = false, applyTop = false, applyRight = false, applyBottom = true)
+
         val act = activity as? AdminActivity ?: return
 
         view.findViewById<View>(R.id.card_products).setOnClickListener {
@@ -83,8 +111,13 @@ class AdminHomeFragment : Fragment() {
         act.adminVm.products.observe(viewLifecycleOwner) {
             view.findViewById<TextView>(R.id.tv_stat_products)?.text = it.size.toString()
         }
-        act.adminVm.orders.observe(viewLifecycleOwner) {
-            view.findViewById<TextView>(R.id.tv_stat_orders)?.text = it.size.toString()
+        act.adminVm.orders.observe(viewLifecycleOwner) { orders ->
+            view.findViewById<TextView>(R.id.tv_stat_orders)?.text = orders.size.toString()
+            val delivered = orders.filter { it.status == "Đã giao" }
+            val revenue = delivered.sumOf { it.total }
+            view.findViewById<TextView>(R.id.tv_stat_revenue)?.text = formatPrice(revenue)
+            view.findViewById<TextView>(R.id.tv_stat_delivered_count)?.text =
+                "Từ ${delivered.size} đơn đã giao"
         }
         act.adminVm.users.observe(viewLifecycleOwner) {
             view.findViewById<TextView>(R.id.tv_stat_users)?.text = it.size.toString()
@@ -102,12 +135,18 @@ class AdminProductsFragment : Fragment() {
         inflater.inflate(R.layout.fragment_admin_list, container, false)!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        applyAdminListInsets(view)
         view.findViewById<TextView>(R.id.tv_admin_title).text = "Quản lý Đồ uống"
         view.findViewById<View>(R.id.btn_admin_back).setOnClickListener {
             parentFragmentManager.popBackStack()
         }
         view.findViewById<View>(R.id.fab_add).visibility = View.VISIBLE
         view.findViewById<View>(R.id.fab_add).setOnClickListener { showProductDialog(null) }
+
+        val layoutActions = view.findViewById<View>(R.id.layout_admin_actions)
+        val btnSeed = view.findViewById<MaterialButton>(R.id.btn_seed_products)
+        layoutActions.visibility = View.VISIBLE
+        btnSeed.setOnClickListener { confirmSeedSampleProducts() }
 
         adapter = AdminProductAdapter(
             onEdit = { showProductDialog(it) },
@@ -117,7 +156,56 @@ class AdminProductsFragment : Fragment() {
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.adapter = adapter
 
-        (activity as? AdminActivity)?.adminVm?.products?.observe(viewLifecycleOwner) { adapter.submitList(it) }
+        val adminVm = (activity as? AdminActivity)?.adminVm
+        adminVm?.products?.observe(viewLifecycleOwner) { adapter.submitList(it) }
+        adminVm?.seedState?.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is SeedProductsState.Idle -> {
+                    btnSeed.isEnabled = true
+                    btnSeed.text = "Thêm sản phẩm mẫu"
+                }
+                is SeedProductsState.Loading -> {
+                    btnSeed.isEnabled = false
+                    btnSeed.text = "Đang thêm sản phẩm mẫu..."
+                }
+                is SeedProductsState.Success -> {
+                    btnSeed.isEnabled = true
+                    btnSeed.text = "Thêm sản phẩm mẫu"
+                    val msg = if (state.addedCount > 0) {
+                        "Đã thêm thành công ${state.addedCount} sản phẩm mới.\nBỏ qua ${state.skippedCount} sản phẩm đã tồn tại."
+                    } else {
+                        "Không có sản phẩm mới nào cần thêm.\nĐã bỏ qua ${state.skippedCount} sản phẩm đã tồn tại trên Firebase."
+                    }
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("Kết quả nạp sản phẩm mẫu")
+                        .setMessage(msg)
+                        .setPositiveButton("Đóng", null)
+                        .show()
+                    adminVm.resetSeedState()
+                }
+                is SeedProductsState.Error -> {
+                    btnSeed.isEnabled = true
+                    btnSeed.text = "Thêm sản phẩm mẫu"
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("Không thể thêm sản phẩm mẫu")
+                        .setMessage(state.message)
+                        .setPositiveButton("Đóng", null)
+                        .show()
+                    adminVm.resetSeedState()
+                }
+            }
+        }
+    }
+
+    private fun confirmSeedSampleProducts() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Thêm sản phẩm mẫu")
+            .setMessage("Hệ thống sẽ kiểm tra và bổ sung các sản phẩm đồ uống mẫu chưa có lên Firebase Firestore. Các sản phẩm đã tồn tại sẽ được giữ nguyên và không bị trùng lặp.")
+            .setPositiveButton("Thêm ngay") { _, _ ->
+                (activity as? AdminActivity)?.adminVm?.seedSampleProducts()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
     }
 
     private fun showProductDialog(existing: Product?) {
@@ -133,13 +221,13 @@ class AdminProductsFragment : Fragment() {
             }
         }
         val etName   = field("Tên món", existing?.name ?: "")
-        val etPrice  = field("Giá size M (vd: 25.000d)", existing?.price ?: "")
-        val etPriceL = field("Giá size L (vd: 30.000d)", existing?.priceL ?: "")
+        val etPrice  = field("Giá size M (vd: 25.000đ)", existing?.price ?: "")
+        val etPriceL = field("Giá size L (vd: 30.000đ)", existing?.priceL ?: "")
         val etImage  = field("Link ảnh (URL)", existing?.imageUrl ?: "")
         val etStock  = field("Tồn kho", existing?.stock?.toString() ?: "0", android.text.InputType.TYPE_CLASS_NUMBER)
 
-        // Spinner cho danh mục thay vì EditText
-        val categoryList = listOf("Cà phê", "Trà", "Sữa chua", "Trà sữa")
+        // Spinner đồng bộ từ danh sách danh mục chuẩn trong PriceUtils.kt
+        val categoryList = productCategories
         val tvCategoryLabel = TextView(ctx).apply {
             text = "Danh mục:"
             textSize = 13f
@@ -147,24 +235,25 @@ class AdminProductsFragment : Fragment() {
         }
         val spinnerCategory = Spinner(ctx).apply {
             adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, categoryList)
-            val idx = categoryList.indexOf(existing?.category ?: "")
+            val idx = categoryList.indexOfFirst { it.equals(existing?.category?.trim(), ignoreCase = true) }
             setSelection(if (idx >= 0) idx else 0)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.bottomMargin = 16 }
         }
 
         listOf(etName, etPrice, etPriceL, tvCategoryLabel, spinnerCategory, etImage, etStock).forEach { layout.addView(it) }
+        val scrollView = ScrollView(ctx).apply { addView(layout) }
 
         AlertDialog.Builder(ctx)
             .setTitle(if (existing == null) "Thêm món mới" else "Sửa món")
-            .setView(layout)
+            .setView(scrollView)
             .setPositiveButton("Lưu") { _, _ ->
                 val p = Product(
                     id          = existing?.id ?: (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
-                    name        = etName.text.toString().trim().uppercase(),
+                    name        = etName.text.toString().trim(),
                     price       = etPrice.text.toString().trim(),
                     priceL      = etPriceL.text.toString().trim(),
                     category    = spinnerCategory.selectedItem.toString(),
-                    colorHex    = "#A0522D",
+                    colorHex    = existing?.colorHex?.ifBlank { "#A0522D" } ?: "#A0522D",
                     firestoreId = existing?.firestoreId ?: "",
                     imageUrl    = etImage.text.toString().trim(),
                     stock       = etStock.text.toString().toIntOrNull() ?: 0
@@ -203,8 +292,7 @@ class AdminProductAdapter(
         v.findViewById<TextView>(R.id.tv_product_category).text = p.category
         v.findViewById<TextView>(R.id.tv_product_stock).text = "Kho: ${p.stock}"
         val iv = v.findViewById<ImageView>(R.id.iv_product_thumb)
-        if (p.imageUrl.isNotBlank()) iv.load(p.imageUrl) { crossfade(true) }
-        else try { iv.setBackgroundColor(Color.parseColor(p.colorHex)) } catch (e: Exception) { iv.setBackgroundColor(Color.LTGRAY) }
+        iv.loadProductImage(p.imageUrl, p.colorHex, cornerRadiusDp = 12f)
         v.findViewById<View>(R.id.btn_edit).setOnClickListener { onEdit(p) }
         v.findViewById<View>(R.id.btn_delete).setOnClickListener { onDelete(p) }
     }
@@ -226,6 +314,7 @@ class AdminOrdersFragment : Fragment() {
         inflater.inflate(R.layout.fragment_admin_list, container, false)!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        applyAdminListInsets(view)
         view.findViewById<TextView>(R.id.tv_admin_title).text = "Quản lý Đơn hàng"
         view.findViewById<View>(R.id.btn_admin_back).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.fab_add).visibility = View.GONE
@@ -241,8 +330,10 @@ class AdminOrdersFragment : Fragment() {
     private fun showOrderDetail(order: Order) {
         val ctx = requireContext()
         val statuses = arrayOf("Chờ xác nhận", "Đã xác nhận", "Đang giao", "Đã giao", "Đã hủy")
-        var currentStatus = order.status
-        val items = order.items.joinToString("\n") { "• ${it.product.name} x${it.quantity} — ${formatPrice(parsePrice(it.product.price)*it.quantity)}" }
+        val items = order.items.joinToString("\n") {
+            val unitPrice = parsePrice(it.selectedPrice.ifBlank { it.product.price })
+            "• ${it.product.name} (${it.size.ifBlank { "M" }}) x${it.quantity} — ${formatPrice(unitPrice * it.quantity)}"
+        }
 
         val layout = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; setPadding(48, 16, 48, 8)
@@ -295,19 +386,10 @@ class AdminOrderAdapter(
         v.findViewById<TextView>(R.id.tv_order_info).text = "${o.items.size} món · ${formatPrice(o.total)}"
         val tvStatus = v.findViewById<TextView>(R.id.tv_order_status)
         tvStatus.text = o.status
-        val (tc, bg) = statusColors(o.status)
+        val (tc, bg) = orderStatusColors(o.status)
         tvStatus.setTextColor(Color.parseColor(tc))
         tvStatus.setBackgroundColor(Color.parseColor(bg))
         v.setOnClickListener { onClick(o) }
-    }
-
-    private fun statusColors(s: String) = when(s) {
-        "Chờ xác nhận" -> "#F59E0B" to "#FFF8E1"
-        "Đã xác nhận"  -> "#1565C0" to "#E3F2FD"
-        "Đang giao"    -> "#6A1B9A" to "#F3E5F5"
-        "Đã nhận hàng","Hoàn thành" -> "#2E7D32" to "#E8F5E9"
-        "Đã hủy"       -> "#E53935" to "#FFEBEE"
-        else           -> "#9E9E9E" to "#F5F5F5"
     }
 
     companion object {
@@ -327,6 +409,7 @@ class AdminInventoryFragment : Fragment() {
         inflater.inflate(R.layout.fragment_admin_list, container, false)!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        applyAdminListInsets(view)
         view.findViewById<TextView>(R.id.tv_admin_title).text = "Quản lý Tồn kho"
         view.findViewById<View>(R.id.btn_admin_back).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.fab_add).visibility = View.GONE
@@ -399,6 +482,7 @@ class AdminUsersFragment : Fragment() {
         inflater.inflate(R.layout.fragment_admin_list, container, false)!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        applyAdminListInsets(view)
         view.findViewById<TextView>(R.id.tv_admin_title).text = "Quản lý Người dùng"
         view.findViewById<View>(R.id.btn_admin_back).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.fab_add).visibility = View.GONE

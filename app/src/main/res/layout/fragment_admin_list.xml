@@ -14,6 +14,7 @@
 
         <!-- Top bar -->
         <LinearLayout
+            android:id="@+id/admin_top_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#FF4E2C0E"
@@ -38,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Quản lý"
+                android:text="Quản lý"
                 android:textColor="@android:color/white"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -46,6 +47,36 @@
             <View
                 android:layout_width="40dp"
                 android:layout_height="40dp" />
+        </LinearLayout>
+
+        <!-- Action bar (chỉ hiển thị ở màn Quản lý Đồ uống) -->
+        <LinearLayout
+            android:id="@+id/layout_admin_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="4dp"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_seed_products"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Thêm sản phẩm mẫu"
+                android:textColor="@android:color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                app:cornerRadius="12dp"
+                app:backgroundTint="#FF4E2C0E"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@android:color/white" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView

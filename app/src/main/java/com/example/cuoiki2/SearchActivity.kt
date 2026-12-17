@@ -8,10 +8,13 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cuoiki2.databinding.ActivitySearchBinding
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.setupEdgeToEdge
 
 class SearchActivity : AppCompatActivity() {
 
@@ -20,11 +23,18 @@ class SearchActivity : AppCompatActivity() {
     private var selectedCategory = "Tất cả"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivitySearchBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = true, includeIme = true)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
 
         binding.btnBack.setOnClickListener { finish() }
+
+        val app = application as ShopApplication
+        val cartVm = app.cartViewModel
+        val favVm = app.favoriteViewModel
 
         adapter = ProductAdapter(
             onProductClick = { product ->
@@ -32,6 +42,7 @@ class SearchActivity : AppCompatActivity() {
                     putExtra("product_id", product.id)
                     putExtra("product_name", product.name)
                     putExtra("product_price", product.price)
+                    putExtra("product_price_l", product.priceL)
                     putExtra("product_category", product.category)
                     putExtra("product_color_hex", product.colorHex)
                     putExtra("product_firestore_id", product.firestoreId)
@@ -40,17 +51,35 @@ class SearchActivity : AppCompatActivity() {
                 }
                 startActivity(intent)
             },
-            onFavoriteClick = {}
+            onFavoriteClick = { product -> favVm.toggle(product.id) },
+            onQuickAdd = { product ->
+                when {
+                    product.stock <= 0 ->
+                        Toast.makeText(this, "Sản phẩm đã hết hàng", Toast.LENGTH_SHORT).show()
+                    cartVm.addToCart(product, "M") ->
+                        Toast.makeText(this, "${product.name} đã thêm vào giỏ!", Toast.LENGTH_SHORT).show()
+                    else ->
+                        Toast.makeText(this, "Đã đạt tồn kho tối đa (${product.stock})", Toast.LENGTH_SHORT).show()
+                }
+            }
         )
+
+        favVm.favoriteIds.observe(this) { favs ->
+            adapter.updateFavorites(favs)
+        }
 
         binding.rvResults.layoutManager = GridLayoutManager(this, 2)
         binding.rvResults.adapter = adapter
 
         setupCategoryTabs()
         doSearch("")
+        AppRepository.products.observe(this) {
+            doSearch(binding.etSearch.text?.toString() ?: "")
+        }
 
         binding.etSearch.addTextChangedListener {
             binding.btnClear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
+            doSearch(it?.toString() ?: "")
         }
 
         binding.etSearch.setOnKeyListener { _, keyCode, event ->
@@ -96,7 +125,7 @@ class SearchActivity : AppCompatActivity() {
     private fun doSearch(query: String) {
         val results = AppRepository.getProducts().filter { product ->
             val matchQuery = query.isBlank() || product.name.contains(query.trim(), ignoreCase = true)
-            val matchCat = selectedCategory == "Tất cả" || product.category == selectedCategory
+            val matchCat = matchesCategory(product.category, selectedCategory)
             matchQuery && matchCat
         }
         adapter.submitList(results)

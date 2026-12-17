@@ -5,7 +5,8 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.cuoiki2.databinding.ActivityChangePasswordBinding
-import com.example.cuoiki2.firebase.FirebaseManager
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.setupEdgeToEdge
 import kotlinx.coroutines.launch
 
 class ChangePasswordActivity : AppCompatActivity() {
@@ -13,9 +14,12 @@ class ChangePasswordActivity : AppCompatActivity() {
     private lateinit var binding: ActivityChangePasswordBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityChangePasswordBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.topBar.applySystemBarInsets(applyLeft = false, applyTop = true, applyRight = false, applyBottom = false)
+        binding.root.applySystemBarInsets(applyLeft = true, applyTop = false, applyRight = true, applyBottom = true, includeIme = true)
 
         val firestoreId = intent.getStringExtra("firestore_id") ?: ""
         binding.btnBack.setOnClickListener { finish() }
@@ -39,8 +43,9 @@ class ChangePasswordActivity : AppCompatActivity() {
             binding.btnConfirm.isEnabled = false
             hideMessages()
 
+            val userRepo = (application as ShopApplication).userRepo
             lifecycleScope.launch {
-                val ok = FirebaseManager.changePassword(firestoreId, oldPw, newPw)
+                val ok = userRepo.changePassword(firestoreId, oldPw, newPw)
                 binding.btnConfirm.isEnabled = true
                 if (ok) {
                     showSuccess("Đổi mật khẩu thành công!")

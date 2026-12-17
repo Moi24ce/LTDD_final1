@@ -13,4 +13,21 @@ fun formatPrice(amount: Long): String {
     return result.reverse().toString() + "đ"
 }
 
-val categories = listOf("Tất cả", "Cà phê", "Trà", "Sữa chua", "Trà sữa")
+val productCategories = listOf(
+    "Cà phê",
+    "Trà",
+    "Trà sữa",
+    "Sữa chua",
+    "Nước ép",
+    "Sinh tố",
+    "Soda",
+    "Đá xay"
+)
+
+val categories = listOf("Tất cả") + productCategories
+
+fun matchesCategory(productCategory: String, selectedCategory: String): Boolean {
+    val selected = selectedCategory.trim()
+    if (selected.equals("Tất cả", ignoreCase = true)) return true
+    return productCategory.trim().equals(selected, ignoreCase = true)
+}

@@ -7,15 +7,21 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import coil.load
-import coil.transform.CircleCropTransformation
 import com.example.cuoiki2.databinding.FragmentAccountBinding
+import com.example.cuoiki2.util.AvatarPickerHelper
+import com.example.cuoiki2.util.loadUserAvatar
 
 class AccountFragment : Fragment() {
 
     private var _binding: FragmentAccountBinding? = null
     private val binding get() = _binding!!
     private val viewModel get() = (requireActivity().application as ShopApplication).authViewModel
+
+    private val avatarPickerHelper = AvatarPickerHelper(
+        fragment = this,
+        authViewModelProvider = { viewModel },
+        onLoadingChanged = { setAvatarLoading(it) }
+    )
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAccountBinding.inflate(inflater, container, false)
@@ -32,7 +38,14 @@ class AccountFragment : Fragment() {
             startActivity(Intent(requireContext(), RegisterActivity::class.java))
         }
 
+        binding.layoutAvatarContainer.setOnClickListener {
+            avatarPickerHelper.onAvatarClicked()
+        }
+
         // Setup profile menu items
+        binding.menuAdmin.setOnClickListener {
+            startActivity(Intent(requireContext(), AdminActivity::class.java))
+        }
         binding.menuInfo.setOnClickListener {
             val user = viewModel.currentUser.value ?: return@setOnClickListener
             AlertDialog.Builder(requireContext())
@@ -63,17 +76,29 @@ class AccountFragment : Fragment() {
                 binding.layoutLoggedIn.visibility = View.VISIBLE
                 binding.tvUsername.text = user.username
                 binding.tvEmail.text = user.email
-                if (user.avatarUrl.isNotBlank()) {
-                    binding.ivAvatar.load(user.avatarUrl) {
-                        transformations(CircleCropTransformation())
-                        placeholder(R.drawable.ic_person)
-                    }
-                }
+                binding.menuAdmin.visibility = if (user.role == "admin") View.VISIBLE else View.GONE
+                binding.ivAvatar.loadUserAvatar(
+                    avatarUrl = user.avatarUrl,
+                    defaultPaddingDp = 18,
+                    defaultTintRes = R.color.tint_medium_gray
+                )
             } else {
                 binding.layoutNotLoggedIn.visibility = View.VISIBLE
                 binding.layoutLoggedIn.visibility = View.GONE
+                binding.ivAvatar.loadUserAvatar(
+                    avatarUrl = "",
+                    defaultPaddingDp = 18,
+                    defaultTintRes = R.color.tint_medium_gray
+                )
             }
         }
+    }
+
+    private fun setAvatarLoading(loading: Boolean) {
+        val b = _binding ?: return
+        b.progressAvatar.visibility = if (loading) View.VISIBLE else View.GONE
+        b.layoutAvatarContainer.isEnabled = !loading
+        b.ivAvatar.alpha = if (loading) 0.5f else 1f
     }
 
     private fun showLogoutDialog() {

@@ -6,6 +6,8 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.example.cuoiki2.databinding.ActivityLoginBinding
+import com.example.cuoiki2.util.applySystemBarInsets
+import com.example.cuoiki2.util.setupEdgeToEdge
 import com.example.cuoiki2.viewmodel.AuthViewModel
 import com.example.cuoiki2.viewmodel.AuthViewModelFactory
 import com.example.cuoiki2.viewmodel.LoginState
@@ -16,9 +18,11 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var viewModel: AuthViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setupEdgeToEdge(lightStatusBar = true, lightNavigationBar = true)
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsets(includeIme = true)
 
         val app = application as ShopApplication
         viewModel = app.authViewModel

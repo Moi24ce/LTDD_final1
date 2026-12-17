@@ -34,7 +34,7 @@
                 android:layout_height="match_parent"
                 android:background="#99000000"
                 android:gravity="center"
-                android:text="Het hang"
+                android:text="Hết hàng"
                 android:textColor="@android:color/white"
                 android:textSize="13sp"
                 android:textStyle="bold"

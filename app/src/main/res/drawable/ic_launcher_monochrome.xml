@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome saucer -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,74.5 Q28,77.5 51.5,77.5 Q75,77.5 75,74.5 Q75,72 51.5,72 Q28,72 28,74.5 Z" />
+
+    <!-- Monochrome cup body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.5,41 L37,66.5 C37.6,70 40.5,72.5 44,72.5 L59,72.5 C62.5,72.5 65.4,70 66,66.5 L69.5,41 Z" />
+
+    <!-- Monochrome handle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M67.5,47.5 C77.5,47.5 77.5,63.5 66,63.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.4" />
+
+    <!-- Monochrome steam -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M41.5,34 Q44.2,30.2 41.8,26.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M51.5,33 Q54.4,28.8 51.8,24.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M61.5,34 Q64.2,30.2 61.8,26.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+</vector>

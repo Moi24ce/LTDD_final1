@@ -67,6 +67,31 @@ class AuthViewModel(private val userRepo: UserRepository) : ViewModel() {
         currentUser.value = null
     }
 
+    fun updateAvatar(
+        avatarUrl: String,
+        onSuccess: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        val user = currentUser.value
+        if (user == null || user.firestoreId.isBlank()) {
+            onError("Không tìm thấy thông tin tài khoản")
+            return
+        }
+        val previousAvatar = user.avatarUrl
+        // Cập nhật UI ngay lập tức (optimistic update)
+        currentUser.value = user.copy(avatarUrl = avatarUrl)
+        viewModelScope.launch {
+            try {
+                userRepo.updateAvatar(user.firestoreId, avatarUrl)
+                onSuccess()
+            } catch (e: Exception) {
+                // Hoàn tác nếu lưu Firestore thất bại
+                currentUser.value = currentUser.value?.copy(avatarUrl = previousAvatar)
+                onError("Không thể cập nhật ảnh đại diện: ${e.message ?: "Lỗi kết nối"}")
+            }
+        }
+    }
+
     fun changePassword(firestoreId: String, oldPw: String, newPw: String, confirm: String,
                        onSuccess: () -> Unit, onError: (String) -> Unit) {
         when {

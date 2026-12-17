@@ -139,7 +139,9 @@ class UserRepository {
 
     suspend fun updateAvatar(firestoreId: String, avatarUrl: String) {
         if (firestoreId.isEmpty()) return
-        db.collection("users").document(firestoreId).update("avatarUrl", avatarUrl).await()
+        withTimeout(15_000) {
+            db.collection("users").document(firestoreId).update("avatarUrl", avatarUrl).await()
+        }
     }
 
     suspend fun deleteUser(user: UserAccount) {

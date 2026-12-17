@@ -8,6 +8,7 @@
 
     <!-- Top bar -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -67,6 +68,7 @@
 
     <!-- Bottom bar -->
     <LinearLayout
+        android:id="@+id/bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -103,10 +105,11 @@
             android:layout_height="50dp"
             android:minWidth="160dp"
             android:text="Mua hàng"
+            android:textColor="@color/text_on_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:cornerRadius="14dp"
-            app:backgroundTint="#4E2C0E" />
+            app:backgroundTint="@color/colorPrimary" />
 
     </LinearLayout>
 </LinearLayout>

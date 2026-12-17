@@ -9,6 +9,7 @@ import com.example.cuoiki2.repository.AppRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
+//lớp quản lý toàn bộ việc giao tiếp với Firebase Firestore
 object FirebaseManager {
 
     private val db = FirebaseFirestore.getInstance()
@@ -135,7 +136,8 @@ object FirebaseManager {
                         username           = doc.getString("username") ?: "",
                         stars              = (doc.getLong("stars") ?: 5L).toInt(),
                         comment            = doc.getString("comment") ?: "",
-                        createdAt          = (doc.getDouble("createdAt") ?: 0.0).toLong()
+                        createdAt          = (doc.getDouble("createdAt") ?: 0.0).toLong(),
+                        firestoreId        = doc.id
                     )
                 } catch (e: Exception) { null }
             }

@@ -8,6 +8,7 @@
 
     <!-- Top bar -->
     <LinearLayout
+        android:id="@+id/top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
@@ -148,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Được pha chế từ những nguyên liệu tươi ngon, chọn lọc kỹ càng. Hương vị đậm đà, thơm ngon, phù hợp với mọi khẩu vị. Thích hợp uống sáng, chiều hoặc bất cứ lúc nào bạn muốn thư giản."
+                    android:text="Được pha chế từ những nguyên liệu tươi ngon, chọn lọc kỹ càng. Hương vị đậm đà, thơm ngon, phù hợp với mọi khẩu vị. Thích hợp uống sáng, chiều hoặc bất cứ lúc nào bạn muốn thư giãn."
                     android:textSize="14sp"
                     android:textColor="#666666"
                     android:lineSpacingExtra="6dp" />
@@ -175,9 +176,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:text="Viết đánh giá"
+                        android:textColor="@color/text_on_primary"
                         android:textSize="12sp"
                         app:cornerRadius="20dp"
-                        app:backgroundTint="#4E2C0E" />
+                        app:backgroundTint="@color/colorPrimary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -194,6 +196,7 @@
 
     <!-- Bottom bar -->
     <LinearLayout
+        android:id="@+id/bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
@@ -219,11 +222,13 @@
             android:layout_weight="1"
             android:layout_marginStart="12dp"
             android:text="Thêm vào giỏ"
+            android:textColor="@color/text_on_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:cornerRadius="14dp"
-            app:backgroundTint="#4E2C0E"
+            app:backgroundTint="@color/colorPrimary"
             app:icon="@drawable/ic_cart"
+            app:iconTint="@color/text_on_primary"
             app:iconSize="18dp"
             app:iconPadding="8dp" />
     </LinearLayout>

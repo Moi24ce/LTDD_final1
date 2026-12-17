@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Soft light-brown outer halo badge -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/brand_logo_bg" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/brand_logo_stroke" />
+        </shape>
+    </item>
+    <!-- Warm coffee inner circle so gold cup & white steam stand out cleanly -->
+    <item
+        android:bottom="5dp"
+        android:left="5dp"
+        android:right="5dp"
+        android:top="5dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/brand_logo_inner" />
+        </shape>
+    </item>
+</layer-list>
